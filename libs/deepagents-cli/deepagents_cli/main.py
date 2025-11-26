@@ -126,6 +126,11 @@ def parse_args():
         action="store_true",
         help="Disable the startup splash screen",
     )
+    parser.add_argument(
+        "--acp",
+        action="store_true",
+        help="Run as an ACP (Agent Client Protocol) server on stdio",
+    )
 
     return parser.parse_args()
 
@@ -402,6 +407,18 @@ def cli_main() -> None:
             reset_agent(args.agent, args.source_agent)
         elif args.command == "skills":
             execute_skills_command(args)
+        elif getattr(args, "acp", False):
+            # Run in ACP (Agent Client Protocol) server mode
+            try:
+                from deepagents_cli.acp import run_acp_server
+            except ImportError as e:
+                print("\n❌ ACP mode requires the 'agent-client-protocol' package.")
+                print("\nInstall it with:")
+                print("  pip install agent-client-protocol")
+                print(f"\nError: {e}")
+                sys.exit(1)
+
+            asyncio.run(run_acp_server(assistant_id=args.agent))
         else:
             # Create session state from args
             session_state = SessionState(auto_approve=args.auto_approve, no_splash=args.no_splash)

@@ -19,6 +19,11 @@ dependencies = [
   "langchain>=1.0.7",
 ]
 
+[project.optional-dependencies]
+acp = [
+  "agent-client-protocol>=0.6.0",
+]
+
 [project.scripts]
 deepagents = "deepagents_cli:cli_main"
 deepagents-cli = "deepagents_cli:cli_main"
