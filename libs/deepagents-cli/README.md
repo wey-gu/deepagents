@@ -49,6 +49,9 @@ deepagents --auto-approve
 # Execute code in a remote sandbox
 deepagents --sandbox modal        # or runloop, daytona
 deepagents --sandbox-id dbx_123   # reuse existing sandbox
+
+# Run as an ACP server (for Zed, IDEs, etc.)
+deepagents --acp
 ```
 
 Type naturally as you would in a chat interface. The agent will use its built-in tools, skills, and memory to help you with tasks. 
@@ -247,6 +250,62 @@ Skills follow Anthropic's [progressive disclosure pattern](https://www.anthropic
 4. **Progressive loading** - Agent reads full `SKILL.md` content with `read_file` only when a task matches the skill's description
 5. **Execute workflow** - Agent follows the step-by-step instructions in the skill file
 
+## ACP (Agent Client Protocol) Support
+
+DeepAgents CLI supports the [Agent Client Protocol (ACP)](https://agentclientprotocol.com/), enabling integration with ACP-compatible clients like the Zed editor.
+
+### Installation
+
+ACP support requires the optional `agent-client-protocol` package:
+
+```bash
+pip install deepagents-cli[acp]
+# or
+uv pip install deepagents-cli[acp]
+```
+
+### Running as an ACP Server
+
+Start the ACP server (communicates over stdio):
+
+```bash
+deepagents --acp
+```
+
+### Zed Editor Integration
+
+Add to your Zed `settings.json`:
+
+```json
+{
+  "agent": {
+    "profiles": {
+      "deepagents": {
+        "provider": "acp",
+        "name": "DeepAgents",
+        "binary": {
+          "path": "deepagents",
+          "args": ["--acp"]
+        }
+      }
+    },
+    "default_profile": "deepagents"
+  }
+}
+```
+
+### Features
+
+When running in ACP mode, DeepAgents CLI provides:
+
+- **Streaming responses** - Real-time text and tool call updates
+- **Tool call visualization** - See what tools the agent is using
+- **Permission requests** - Human-in-the-loop approval for destructive operations
+- **Embedded context** - Attach file contents directly in prompts
+- **Session management** - Multiple sessions with isolated state
+
+For more information about ACP, see the [ACP documentation](https://agentclientprotocol.com/overview/introduction).
+
 ## Development
 
 ### Running Tests
@@ -279,3 +338,4 @@ deepagents
 - **Agent configuration** → Edit `agent.py`
 - **Skills system** → Edit `skills/` modules
 - **Constants/colors** → Edit `config.py`
+- **ACP support** → Edit `acp/` module
